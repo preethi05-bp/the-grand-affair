@@ -146,8 +146,8 @@ export const EVENT_CATEGORIES = [
       'Curated champagne & sommelier pairings',
       'Live acoustic ensembles & ambient lighting',
     ],
-    image: '/images/event-wedding.jpg',
-    imageAlt: 'Empty outdoor ceremony aisle framed by white flowers and guest seating',
+    image: '/images/event-engagement.jpg',
+    imageAlt: 'Blush and ivory floral ring-ceremony backdrop with intimate seating and candlelit accents',
     startingGuestCount: '20 – 150 Guests',
   },
   {
