@@ -61,7 +61,23 @@ export default function ThemesPage() {
               <Reveal key={theme.id} className="theme-showcase">
                 <article id={theme.id} className="theme-showcase__card">
                   <div className="editorial-frame theme-showcase__media">
-                    <img src={theme.image} alt={theme.imageAlt} />
+                    {theme.galleryImage === null ? (
+                      <div
+                        className="theme-showcase__placeholder"
+                        role="img"
+                        aria-label="Traditional Grandeur image pending: human-free Indian mandap photography is required"
+                      >
+                        <span className="theme-showcase__placeholder-title">{theme.name}</span>
+                        <span className="theme-showcase__placeholder-note">
+                          Human-free mandap image pending
+                        </span>
+                      </div>
+                    ) : (
+                      <img
+                        src={theme.galleryImage || theme.image}
+                        alt={theme.galleryImage ? theme.galleryImageAlt : theme.imageAlt}
+                      />
+                    )}
                     <span className="theme-showcase__index">0{index + 1}</span>
                   </div>
 

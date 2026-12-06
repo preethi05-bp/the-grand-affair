@@ -47,23 +47,25 @@ export const HERO_DATA = {
 
 export const DESIGN_CUSTOMIZATION_OPTIONS = {
   flowerColors: [
-    { value: 'ivory-champagne', label: 'Ivory & champagne' },
-    { value: 'blush-ivory', label: 'Soft blush & ivory' },
-    { value: 'burgundy-ivory', label: 'Burgundy & ivory' },
+    { value: 'ivory-champagne', label: 'Ivory and white' },
+    { value: 'blush-ivory', label: 'Blush pink' },
+    { value: 'burgundy-ivory', label: 'Maroon and red' },
+    { value: 'yellow-orange', label: 'Yellow and orange' },
     { value: 'seasonal', label: 'Seasonal palette' },
   ],
   lighting: [
-    { value: 'candlelit', label: 'Warm candlelight' },
-    { value: 'amber', label: 'Soft amber evening' },
-    { value: 'daylight', label: 'Natural daylight' },
+    { value: 'candlelit', label: 'Warm golden lighting' },
+    { value: 'amber', label: 'Soft romantic lighting' },
+    { value: 'daylight', label: 'Bright elegant lighting' },
     { value: 'twilight', label: 'Blue-hour twilight' },
   ],
   decor: [
-    { value: 'floral-arch', label: 'Floral ceremony arch' },
-    { value: 'mandap', label: 'Decorated mandap' },
-    { value: 'floral-aisle', label: 'Flower-lined aisle' },
-    { value: 'tablescape', label: 'Candlelit tablescape' },
-    { value: 'chandelier', label: 'Chandelier & room styling' },
+    { value: 'mandap', label: 'Stage / Mandap' },
+    { value: 'floral-arch', label: 'Floral arrangements' },
+    { value: 'floral-aisle', label: 'Entrance' },
+    { value: 'seating', label: 'Seating' },
+    { value: 'tablescape', label: 'Dining' },
+    { value: 'chandelier', label: 'Lighting' },
   ],
 };
 
@@ -300,6 +302,7 @@ export const THEMES = [
     ],
     image: '/images/theme-royal-elegance.jpg',
     imageAlt: 'Empty palace ballroom styled with chandeliers and floral ceremony decor',
+    galleryImage: null,
   },
 ];
 

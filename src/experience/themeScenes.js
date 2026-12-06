@@ -434,6 +434,7 @@ export const THEME_360_SCENES = [
     venueName: 'Royal Baroque Courtyard',
     panoramaStatus: 'Venue 360° preview · decorated capture pending',
     previewImage: '/images/theme-royal-elegance.jpg',
+    experiencePreviewImage: null,
     requiredPanoramaSrc: '/panoramas/decorated/traditional-grandeur.jpg',
     equirectangularSrc: '/panoramas/traditional-grandeur.jpg',
     initialYaw: 215,

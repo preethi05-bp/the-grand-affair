@@ -1,6 +1,6 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, OrbitControls, useTexture } from '@react-three/drei';
+import { OrbitControls, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { Link } from 'react-router-dom';
 import {
@@ -21,6 +21,22 @@ const MAX_FOV = 90;
 const ORBIT_RADIUS = 0.05;
 const MIN_PREVIEW_ZOOM = 1;
 const MAX_PREVIEW_ZOOM = 1.6;
+
+const LIGHTING_PREVIEW_FILTERS = {
+  candlelit: 'brightness(0.94) sepia(0.18) saturate(1.05)',
+  amber: 'brightness(0.92) sepia(0.06) saturate(0.92)',
+  daylight: 'brightness(1.15) contrast(1.02) saturate(0.95)',
+  twilight: 'brightness(0.84) contrast(1.04) hue-rotate(8deg)',
+};
+
+const DECOR_FOCUS_TYPES = {
+  mandap: 'Stage',
+  'floral-arch': 'Decorations',
+  'floral-aisle': 'Entrance',
+  seating: 'Seating',
+  tablescape: 'Dining',
+  chandelier: 'Lighting',
+};
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -161,38 +177,52 @@ function PanoramaSphere({ imageSrc }) {
   );
 }
 
-function Hotspot({ hotspot, index, selected, onSelect }) {
-  const position = useMemo(() => {
-    const { x, y, z } = hotspot.coordinates || { x: 0, y: 0, z: -1 };
-    const direction = new THREE.Vector3(x, y, z).normalize();
-    return direction.multiplyScalar(85).toArray();
-  }, [hotspot.coordinates]);
-
-  return (
-    <group position={position}>
-      <Html center distanceFactor={115} zIndexRange={[20, 0]}>
-        <button
-          type="button"
-          className={`panorama360-pin ${selected ? 'is-selected' : ''}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onSelect(hotspot);
-          }}
-          aria-label={`Explore ${hotspot.label}`}
-          title={`${hotspot.type}: ${hotspot.label}`}
-        >
-          <span className="panorama360-pin__number">{index + 1}</span>
-          <span className="panorama360-pin__label">{hotspot.label}</span>
-        </button>
-      </Html>
-    </group>
+function HotspotProjector({ hotspots, hotspotButtonRefs }) {
+  const size = useThree((state) => state.size);
+  const worldPositions = useMemo(
+    () =>
+      hotspots.map((hotspot) => {
+        const { x, y, z } = hotspot.coordinates || { x: 0, y: 0, z: -1 };
+        return new THREE.Vector3(x, y, z).normalize().multiplyScalar(85);
+      }),
+    [hotspots]
   );
+  const projectedPosition = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame(({ camera }) => {
+    worldPositions.forEach((position, index) => {
+      const button = hotspotButtonRefs.current[index];
+      if (!button) return;
+
+      projectedPosition.copy(position).project(camera);
+      const isVisible =
+        projectedPosition.z >= -1 &&
+        projectedPosition.z <= 1 &&
+        projectedPosition.x >= -1 &&
+        projectedPosition.x <= 1 &&
+        projectedPosition.y >= -1 &&
+        projectedPosition.y <= 1;
+      const visibility = isVisible ? 'visible' : 'hidden';
+
+      if (button.style.visibility !== visibility) {
+        button.style.visibility = visibility;
+      }
+
+      if (!isVisible) return;
+
+      const x = ((projectedPosition.x + 1) / 2) * size.width;
+      const y = ((1 - projectedPosition.y) / 2) * size.height;
+      button.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      button.style.zIndex = String(Math.round((1 - projectedPosition.z) * 100));
+    });
+  });
+
+  return null;
 }
 
 function PanoramaScene({
   scene,
-  selectedHotspot,
-  onSelectHotspot,
+  hotspotButtonRefs,
   fov,
   focusDirection,
   focusNonce,
@@ -213,15 +243,7 @@ function PanoramaScene({
         isUserDraggingRef={isUserDraggingRef}
       />
       <PanoramaSphere imageSrc={scene.equirectangularSrc} />
-      {hotspots.map((hotspot, index) => (
-        <Hotspot
-          key={hotspot.id}
-          hotspot={hotspot}
-          index={index}
-          selected={selectedHotspot?.id === hotspot.id}
-          onSelect={onSelectHotspot}
-        />
-      ))}
+      <HotspotProjector hotspots={hotspots} hotspotButtonRefs={hotspotButtonRefs} />
       <OrbitControls
         ref={controlsRef}
         makeDefault
@@ -260,6 +282,7 @@ function LoadingView({ venueName }) {
 
 function EditorialFallbackStage({
   scene,
+  lighting,
   hotspots,
   selectedHotspot,
   onSelectHotspot,
@@ -299,6 +322,9 @@ function EditorialFallbackStage({
               src={scene.previewImage}
               alt={`${scene.title} — ${scene.venueName} editorial preview`}
               className="panorama360-fallback__image"
+              style={{
+                filter: LIGHTING_PREVIEW_FILTERS[lighting] || LIGHTING_PREVIEW_FILTERS.candlelit,
+              }}
               draggable={false}
               onError={onPreviewImgError}
             />
@@ -364,6 +390,7 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
   const stageRef = useRef(null);
   const controlsRef = useRef(null);
   const headingRef = useRef(null);
+  const hotspotButtonRefs = useRef([]);
   const isUserDraggingRef = useRef(false);
   const dragStateRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0 });
   const pinchDistanceRef = useRef(null);
@@ -402,6 +429,7 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
     setPanoramaLoadFailed(false);
     setFullscreenError('');
     setRetryCount(0);
+    setDecor(DESIGN_CUSTOMIZATION_OPTIONS.decor[0].value);
     isUserDraggingRef.current = false;
     dragStateRef.current.active = false;
     pinchDistanceRef.current = null;
@@ -453,6 +481,11 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
     return <div className="panorama360-error">Choose a theme to explore its venue.</div>;
   }
 
+  const fallbackScene =
+    scene.experiencePreviewImage !== undefined
+      ? { ...scene, previewImage: scene.experiencePreviewImage }
+      : scene;
+
   const getMaxPan = (zoomValue) => {
     const stageWidth = viewerRef.current?.clientWidth || 960;
     const stageHeight = viewerRef.current?.clientHeight || 540;
@@ -470,6 +503,16 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
       isUserDraggingRef.current = false;
       setFocusDirection(new THREE.Vector3(x, y, z).normalize());
       setFocusNonce((n) => n + 1);
+    }
+  };
+
+  const handleDecorFocusChange = (event) => {
+    const value = event.target.value;
+    setDecor(value);
+    const hotspotType = DECOR_FOCUS_TYPES[value];
+    const focusHotspot = hotspots.find((hotspot) => hotspot.type === hotspotType);
+    if (focusHotspot) {
+      handleSelectHotspotAndFocus(focusHotspot);
     }
   };
 
@@ -621,69 +664,107 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
       <div
         ref={stageRef}
         className="panorama360-stage"
+        style={{
+          '--lighting-preview-filter':
+            LIGHTING_PREVIEW_FILTERS[lighting] || LIGHTING_PREVIEW_FILTERS.candlelit,
+        }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {isPanoramaAvailable ? (
-          <PanoramaErrorBoundary
-            resetKey={`${scene.id}:${panoramaSrc}:${retryCount}`}
-            onError={(error) => {
-              console.error('Unable to render the panorama viewer.', error);
-              setPanoramaLoadFailed(true);
-            }}
-            fallback={({ resetError }) => (
-              <EditorialFallbackStage
-                scene={scene}
-                hotspots={hotspots}
-                selectedHotspot={selectedHotspot}
-                onSelectHotspot={(h) => handleSelectHotspotAndFocus(h, false)}
-                previewZoom={previewZoom}
-                panOffset={panOffset}
-                isDragging={isDragging}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                loadFailed
-                onRetry={() => retryPanorama(resetError)}
-                previewImgFailed={previewImgFailed}
-                onPreviewImgError={() => setPreviewImgFailed(true)}
-              />
-            )}
-          >
-            <Suspense fallback={<LoadingView venueName={scene.venueName} />}>
-              <Canvas
-                key={`${scene.id}-${retryCount}`}
-                camera={{ position: [0, 0, ORBIT_RADIUS], fov }}
-                dpr={[1, 1.75]}
-                gl={{ antialias: true, powerPreference: 'high-performance' }}
-              >
-                <color attach="background" args={['#171311']} />
-                <PanoramaErrorBoundary
-                  fallback={null}
-                  onError={(error) => {
-                    console.error('Unable to load or render the panorama scene.', error);
-                    setPanoramaLoadFailed(true);
-                  }}
-                >
-                  <PanoramaScene
-                    scene={scene}
+          <>
+              <PanoramaErrorBoundary
+                resetKey={`${scene.id}:${panoramaSrc}:${retryCount}`}
+                onError={(error) => {
+                  console.error('Unable to render the panorama viewer.', error);
+                  setPanoramaLoadFailed(true);
+                }}
+                fallback={({ resetError }) => (
+                  <EditorialFallbackStage
+                    scene={fallbackScene}
+                    lighting={lighting}
+                    hotspots={hotspots}
                     selectedHotspot={selectedHotspot}
-                    onSelectHotspot={(h) => handleSelectHotspotAndFocus(h, true)}
-                    fov={fov}
-                    focusDirection={focusDirection}
-                    focusNonce={focusNonce}
-                    controlsRef={controlsRef}
-                    headingRef={headingRef}
-                    isUserDraggingRef={isUserDraggingRef}
+                    onSelectHotspot={(h) => handleSelectHotspotAndFocus(h, false)}
+                    previewZoom={previewZoom}
+                    panOffset={panOffset}
+                    isDragging={isDragging}
+                    onPointerDown={handlePointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp}
+                    loadFailed
+                    onRetry={() => retryPanorama(resetError)}
+                    previewImgFailed={previewImgFailed}
+                    onPreviewImgError={() => setPreviewImgFailed(true)}
                   />
-                </PanoramaErrorBoundary>
-              </Canvas>
-            </Suspense>
-          </PanoramaErrorBoundary>
+                )}
+              >
+                <Suspense fallback={<LoadingView venueName={scene.venueName} />}>
+                  <Canvas
+                    key={`${scene.id}-${retryCount}`}
+                    camera={{ position: [0, 0, ORBIT_RADIUS], fov }}
+                    dpr={[1, 1.75]}
+                    gl={{ antialias: true, powerPreference: 'high-performance' }}
+                  >
+                    <color attach="background" args={['#171311']} />
+                    <PanoramaErrorBoundary
+                      fallback={null}
+                      onError={(error) => {
+                        console.error('Unable to load or render the panorama scene.', error);
+                        setPanoramaLoadFailed(true);
+                      }}
+                    >
+                      <PanoramaScene
+                        scene={scene}
+                        hotspotButtonRefs={hotspotButtonRefs}
+                        fov={fov}
+                        focusDirection={focusDirection}
+                        focusNonce={focusNonce}
+                        controlsRef={controlsRef}
+                        headingRef={headingRef}
+                        isUserDraggingRef={isUserDraggingRef}
+                      />
+                    </PanoramaErrorBoundary>
+                  </Canvas>
+                </Suspense>
+              </PanoramaErrorBoundary>
+              <div
+                className="panorama360-hotspot-overlay"
+                role="group"
+                aria-label={`${scene.title} panorama hotspots`}
+              >
+                {hotspots.map((hotspot, index) => (
+                  <button
+                    key={hotspot.id}
+                    ref={(element) => {
+                      hotspotButtonRefs.current[index] = element;
+                    }}
+                    type="button"
+                    className={`panorama360-pin panorama360-pin--stage ${
+                      selectedHotspot?.id === hotspot.id ? 'is-selected' : ''
+                    }`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleSelectHotspotAndFocus(hotspot, true);
+                    }}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onTouchStart={(event) => event.stopPropagation()}
+                    onTouchMove={(event) => event.stopPropagation()}
+                    onTouchEnd={(event) => event.stopPropagation()}
+                    aria-label={`Explore ${hotspot.label}`}
+                    title={`${hotspot.type}: ${hotspot.label}`}
+                  >
+                    <span className="panorama360-pin__number">{index + 1}</span>
+                    <span className="panorama360-pin__label">{hotspot.label}</span>
+                  </button>
+                ))}
+              </div>
+          </>
         ) : (
           <EditorialFallbackStage
-            scene={scene}
+            scene={fallbackScene}
+            lighting={lighting}
             hotspots={hotspots}
             selectedHotspot={selectedHotspot}
             onSelectHotspot={(h) => handleSelectHotspotAndFocus(h, false)}
@@ -714,7 +795,7 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
             {isPanoramaAvailable && (
               <div className="panorama360-compass" aria-label="Compass heading">
                 <Compass size={13} strokeWidth={1.6} />
-                <span ref={headingRef}>S · 180°</span>
+                <span ref={headingRef} />
               </div>
             )}
             {onClose && (
@@ -826,8 +907,9 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
           <div className="panorama360-design__heading">
             <span className="panorama360-inspector__eyebrow">PERSONALISE THE DESIGN BRIEF</span>
             <p>
-              Share these design preferences with our planners. They do not alter the current venue
-              panorama.
+              Lighting applies a subtle overall image grade and decor focus turns to its matching
+              venue marker. Flower choices are saved to your brief; current venue captures have no
+              editable floral layer.
             </p>
           </div>
           <div className="panorama360-design__fields">
@@ -842,7 +924,7 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
               </select>
             </label>
             <label>
-              Lighting
+              Lighting mood
               <select value={lighting} onChange={(event) => setLighting(event.target.value)}>
                 {DESIGN_CUSTOMIZATION_OPTIONS.lighting.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -853,7 +935,7 @@ export default function Panorama360Viewer({ scene, onClose, compact = false }) {
             </label>
             <label>
               Decor focus
-              <select value={decor} onChange={(event) => setDecor(event.target.value)}>
+              <select value={decor} onChange={handleDecorFocusChange}>
                 {DESIGN_CUSTOMIZATION_OPTIONS.decor.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
