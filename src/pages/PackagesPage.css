@@ -1,0 +1,138 @@
+.packages-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  align-items: stretch;
+}
+
+.pkg-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: clamp(2rem, 3.2vw, 2.75rem);
+  background-color: var(--color-ivory-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.pkg-dossier--featured {
+  background-color: var(--color-champagne);
+  border-color: var(--border-burgundy);
+}
+
+.pkg-dossier__head {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.pkg-dossier__tier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.pkg-dossier__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  background-color: var(--color-burgundy);
+  color: var(--color-ivory);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+}
+
+.pkg-dossier__head h2 {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.pkg-dossier__subtitle {
+  font-size: 0.9rem;
+  color: var(--color-ink-secondary);
+}
+
+.pkg-dossier__investment {
+  margin-top: 0.4rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.45rem;
+  color: var(--color-burgundy);
+}
+
+.pkg-dossier__ideal {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-muted);
+}
+
+.pkg-dossier__list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pkg-dossier__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+}
+
+.pkg-dossier__list svg {
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+  color: var(--color-gold);
+}
+
+.pkg-dossier__cta {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.pkg-dossier__cta .btn {
+  width: 100%;
+}
+
+.addons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.addon-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 2rem;
+  background-color: var(--color-ivory);
+  border-left: 2px solid var(--color-gold);
+}
+
+.addon-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.addon-card p {
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+  line-height: 1.7;
+}
+
+@media (max-width: 1080px) {
+  .packages-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .addons-grid {
+    grid-template-columns: 1fr;
+  }
+}

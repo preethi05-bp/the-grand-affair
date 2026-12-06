@@ -1,0 +1,51 @@
+/* Theme picker for the interactive 360° experience */
+.experience-theme-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 0 22px;
+}
+.experience-theme-picker__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid rgba(250, 247, 242, 0.28);
+  border-radius: 2px;
+  background: transparent;
+  color: rgba(250, 247, 242, 0.82);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.experience-theme-picker__number {
+  color: #c6a86e;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.experience-theme-picker__button:hover,
+.experience-theme-picker__button.is-active {
+  border-color: #c6a86e;
+  background: rgba(198, 168, 110, 0.12);
+  color: #fffaf2;
+}
+.experience-asset-note {
+  max-width: 780px;
+  margin: 18px 0 0;
+  color: rgba(250, 247, 242, 0.72);
+  font-size: 13px;
+  line-height: 1.8;
+}
+@media (max-width: 640px) {
+  .experience-theme-picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .experience-theme-picker__button {
+    justify-content: flex-start;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,59 @@
+.page-banner.experience-banner {
+  background-color: var(--color-burgundy);
+  color: var(--color-ivory);
+  border-bottom-color: rgba(250, 247, 242, 0.14);
+}
+
+.experience-banner .display-title {
+  color: var(--color-ivory);
+}
+
+.experience-banner .display-title em {
+  color: var(--color-gold-light);
+}
+
+.experience-banner .lead-copy {
+  color: rgba(250, 247, 242, 0.8);
+}
+
+.experience-pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.experience-pillar {
+  display: grid;
+  gap: 0.85rem;
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  background-color: var(--color-champagne);
+  border: 1px solid var(--border-subtle);
+}
+
+.experience-pillar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-burgundy);
+  color: var(--color-burgundy);
+}
+
+.experience-pillar h3 {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 400;
+}
+
+.experience-pillar p {
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+  line-height: 1.75;
+}
+
+@media (max-width: 768px) {
+  .experience-pillars {
+    grid-template-columns: 1fr;
+  }
+}

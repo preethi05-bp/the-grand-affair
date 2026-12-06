@@ -1,0 +1,51 @@
+:root {
+  /* Core Palette — Warm Ivory, Champagne, Deep Burgundy, Muted Gold */
+  --color-ivory: #FAF7F2;
+  --color-ivory-soft: #F6F1E9;
+  --color-champagne: #EFE7DA;
+  --color-champagne-deep: #E4D8C5;
+  --color-linen: #FFFFFF;
+
+  --color-burgundy: #4A1822;
+  --color-burgundy-deep: #2E0D14;
+  --color-burgundy-muted: #6C2E39;
+
+  --color-gold: #A68446;
+  --color-gold-light: #C6A86E;
+  --color-gold-pale: #DFCCA8;
+
+  --color-ink: #1C1716;
+  --color-ink-secondary: #4F4541;
+  --color-ink-muted: #7C706A;
+
+  /* Hairlines & Dividers */
+  --border-subtle: rgba(28, 23, 22, 0.1);
+  --border-burgundy: rgba(74, 24, 34, 0.18);
+  --border-gold: rgba(166, 132, 70, 0.35);
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Type Scale */
+  --text-xs: 0.72rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: clamp(1.35rem, 2vw, 1.75rem);
+  --text-xl: clamp(1.85rem, 3vw, 2.65rem);
+  --text-2xl: clamp(2.4rem, 4.2vw, 3.8rem);
+  --text-hero: clamp(3rem, 6.2vw, 5.75rem);
+
+  /* Layout & Spacing */
+  --container-max: 1320px;
+  --container-narrow: 980px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section-space: clamp(4.5rem, 8.5vw, 8.5rem);
+  --nav-height: 84px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 0.45s var(--ease-editorial);
+  --transition-slow: 0.85s var(--ease-editorial);
+}
