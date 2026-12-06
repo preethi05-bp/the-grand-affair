@@ -19,26 +19,102 @@ export default function HomePage() {
 
   useEffect(() => {
     const hero = heroRef.current;
-    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!hero) return undefined;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionQuery.matches) return undefined;
+
+    const state = {
+      targetX: 0,
+      targetY: 0,
+      currentX: 0,
+      currentY: 0,
+      targetCursorX: 50,
+      targetCursorY: 46,
+      currentCursorX: 50,
+      currentCursorY: 46,
+      scrollProgress: 0,
+      rafId: 0,
+    };
+
+    const applyStyles = () => {
+      hero.style.setProperty('--hero-parallax-x', `${(state.currentX * -14).toFixed(2)}px`);
+      hero.style.setProperty('--hero-parallax-y', `${(state.currentY * -9).toFixed(2)}px`);
+      hero.style.setProperty('--hero-content-x', `${(state.currentX * 4.5).toFixed(2)}px`);
+      hero.style.setProperty('--hero-content-y', `${(state.currentY * 3).toFixed(2)}px`);
+      hero.style.setProperty('--hero-cursor-x', `${state.currentCursorX.toFixed(2)}%`);
+      hero.style.setProperty('--hero-cursor-y', `${state.currentCursorY.toFixed(2)}%`);
+      hero.style.setProperty('--hero-scroll', state.scrollProgress.toFixed(4));
+    };
+
+    const tick = () => {
+      const ease = 0.085;
+      state.currentX += (state.targetX - state.currentX) * ease;
+      state.currentY += (state.targetY - state.currentY) * ease;
+      state.currentCursorX += (state.targetCursorX - state.currentCursorX) * ease;
+      state.currentCursorY += (state.targetCursorY - state.currentCursorY) * ease;
+
+      applyStyles();
+
+      const settled =
+        Math.abs(state.targetX - state.currentX) < 0.0008 &&
+        Math.abs(state.targetY - state.currentY) < 0.0008 &&
+        Math.abs(state.targetCursorX - state.currentCursorX) < 0.02 &&
+        Math.abs(state.targetCursorY - state.currentCursorY) < 0.02;
+
+      if (!settled) {
+        state.rafId = window.requestAnimationFrame(tick);
+      } else {
+        state.rafId = 0;
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!state.rafId) {
+        state.rafId = window.requestAnimationFrame(tick);
+      }
+    };
 
     const handlePointerMove = (event) => {
+      if (event.pointerType === 'touch') return;
       const bounds = hero.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-      hero.style.setProperty('--hero-parallax-x', `${x * -12}px`);
-      hero.style.setProperty('--hero-parallax-y', `${y * -8}px`);
+      if (!bounds.width || !bounds.height) return;
+      const nx = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const ny = (event.clientY - bounds.top) / bounds.height - 0.5;
+      state.targetX = Math.max(-0.5, Math.min(0.5, nx));
+      state.targetY = Math.max(-0.5, Math.min(0.5, ny));
+      state.targetCursorX = (state.targetX + 0.5) * 100;
+      state.targetCursorY = (state.targetY + 0.5) * 100;
+      scheduleTick();
     };
 
     const resetParallax = () => {
-      hero.style.setProperty('--hero-parallax-x', '0px');
-      hero.style.setProperty('--hero-parallax-y', '0px');
+      state.targetX = 0;
+      state.targetY = 0;
+      state.targetCursorX = 50;
+      state.targetCursorY = 46;
+      scheduleTick();
     };
 
-    hero.addEventListener('pointermove', handlePointerMove);
+    const handleScroll = () => {
+      const height = hero.offsetHeight || window.innerHeight || 1;
+      const nextProgress = Math.max(0, Math.min(1, window.scrollY / (height * 0.85)));
+      if (nextProgress !== state.scrollProgress) {
+        state.scrollProgress = nextProgress;
+        applyStyles();
+      }
+    };
+
+    handleScroll();
+    hero.addEventListener('pointermove', handlePointerMove, { passive: true });
     hero.addEventListener('pointerleave', resetParallax);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
     return () => {
+      if (state.rafId) window.cancelAnimationFrame(state.rafId);
       hero.removeEventListener('pointermove', handlePointerMove);
       hero.removeEventListener('pointerleave', resetParallax);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
@@ -56,7 +132,11 @@ export default function HomePage() {
             decoding="async"
           />
           <div className="hero__overlay" />
+          <div className="hero__ambient-light" aria-hidden="true" />
+          <div className="hero__reveal-veil" aria-hidden="true" />
         </div>
+
+        <div className="hero__frame" aria-hidden="true" />
 
         <div className="container hero__content">
           <div className="hero__top-meta">
@@ -68,18 +148,22 @@ export default function HomePage() {
           <div className="hero__center">
             <span className="hero__chapter">Bespoke celebrations · Since 2016</span>
             <h1 className="hero__title">
-              <span>Every Celebration,</span>
-              <em>A Masterpiece.</em>
+              <span className="hero__title-line">
+                <span className="hero__title-inner">Every Celebration,</span>
+              </span>
+              <span className="hero__title-line">
+                <em className="hero__title-inner hero__title-inner--em">A Masterpiece.</em>
+              </span>
             </h1>
             <p className="hero__description">
               Thoughtfully designed celebrations. Unforgettable experiences.
             </p>
             <div className="hero__actions">
-              <Link to="/themes" className="btn btn--light">
+              <Link to="/themes" className="btn btn--light hero__btn">
                 <span>Explore Our Themes</span>
                 <ArrowRight size={15} strokeWidth={1.6} />
               </Link>
-              <Link to="/contact?event=Weddings" className="btn btn--outline-light">
+              <Link to="/contact?event=Weddings" className="btn btn--outline-light hero__btn">
                 <span>Plan Your Event</span>
                 <ArrowUpRight size={15} strokeWidth={1.6} />
               </Link>
