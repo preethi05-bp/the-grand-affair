@@ -36,8 +36,6 @@ export const HERO_DATA = {
   tagline: 'Every Celebration, A Masterpiece.',
   description:
     'An international wedding and event design house composing deeply personal, museum-caliber celebrations across historic estates, coastal villas, and private palaces.',
-  image: `${import.meta.env.BASE_URL}images/hero-celebration.jpg`,
-  imageAlt: 'Empty candlelit palace ballroom prepared for an elegant reception',
   stats: [
     { value: '180+', label: 'Bespoke Celebrations' },
     { value: '14', label: 'Countries Served' },
