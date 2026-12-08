@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Compass, Sparkles } from 'lucide-react';
 import {
@@ -14,53 +14,76 @@ import SectionHeader from '../components/SectionHeader';
 import PanoramaViewerScaffold from '../experience/PanoramaViewerScaffold';
 import './HomePage.css';
 
+const HERO_VIDEO_SRC = `${import.meta.env.BASE_URL}videos/hero-wedding.mp4`;
+
 export default function HomePage() {
   const heroRef = useRef(null);
+  const videoRef = useRef(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleMotionChange = (event) => {
+      setPrefersReducedMotion(event.matches);
+    };
+    setPrefersReducedMotion(motionQuery.matches);
+    motionQuery.addEventListener?.('change', handleMotionChange);
+    return () => motionQuery.removeEventListener?.('change', handleMotionChange);
+  }, []);
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    if (prefersReducedMotion) {
+      videoEl.pause();
+    } else if (!videoFailed) {
+      const playPromise = videoEl.play?.();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Autoplay may be deferred by browser energy-saver mode; poster fallback remains visible.
+        });
+      }
+    }
+  }, [prefersReducedMotion, videoFailed]);
 
   useEffect(() => {
     const hero = heroRef.current;
-    if (!hero) return undefined;
-
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (motionQuery.matches) return undefined;
+    if (!hero || prefersReducedMotion) return undefined;
 
     const state = {
       targetX: 0,
       targetY: 0,
       currentX: 0,
       currentY: 0,
-      targetCursorX: 50,
-      targetCursorY: 46,
-      currentCursorX: 50,
-      currentCursorY: 46,
       scrollProgress: 0,
       rafId: 0,
     };
 
     const applyStyles = () => {
-      hero.style.setProperty('--hero-parallax-x', `${(state.currentX * -14).toFixed(2)}px`);
-      hero.style.setProperty('--hero-parallax-y', `${(state.currentY * -9).toFixed(2)}px`);
-      hero.style.setProperty('--hero-content-x', `${(state.currentX * 4.5).toFixed(2)}px`);
-      hero.style.setProperty('--hero-content-y', `${(state.currentY * 3).toFixed(2)}px`);
-      hero.style.setProperty('--hero-cursor-x', `${state.currentCursorX.toFixed(2)}%`);
-      hero.style.setProperty('--hero-cursor-y', `${state.currentCursorY.toFixed(2)}%`);
+      hero.style.setProperty('--hero-parallax-x', `${(state.currentX * -12).toFixed(2)}px`);
+      hero.style.setProperty('--hero-parallax-y', `${(state.currentY * -8).toFixed(2)}px`);
+      hero.style.setProperty('--hero-content-x', `${(state.currentX * 4).toFixed(2)}px`);
+      hero.style.setProperty('--hero-content-y', `${(state.currentY * 2.5).toFixed(2)}px`);
       hero.style.setProperty('--hero-scroll', state.scrollProgress.toFixed(4));
     };
 
     const tick = () => {
-      const ease = 0.085;
+      const ease = 0.08;
       state.currentX += (state.targetX - state.currentX) * ease;
       state.currentY += (state.targetY - state.currentY) * ease;
-      state.currentCursorX += (state.targetCursorX - state.currentCursorX) * ease;
-      state.currentCursorY += (state.targetCursorY - state.currentCursorY) * ease;
 
       applyStyles();
 
       const settled =
         Math.abs(state.targetX - state.currentX) < 0.0008 &&
-        Math.abs(state.targetY - state.currentY) < 0.0008 &&
-        Math.abs(state.targetCursorX - state.currentCursorX) < 0.02 &&
-        Math.abs(state.targetCursorY - state.currentCursorY) < 0.02;
+        Math.abs(state.targetY - state.currentY) < 0.0008;
 
       if (!settled) {
         state.rafId = window.requestAnimationFrame(tick);
@@ -83,16 +106,12 @@ export default function HomePage() {
       const ny = (event.clientY - bounds.top) / bounds.height - 0.5;
       state.targetX = Math.max(-0.5, Math.min(0.5, nx));
       state.targetY = Math.max(-0.5, Math.min(0.5, ny));
-      state.targetCursorX = (state.targetX + 0.5) * 100;
-      state.targetCursorY = (state.targetY + 0.5) * 100;
       scheduleTick();
     };
 
     const resetParallax = () => {
       state.targetX = 0;
       state.targetY = 0;
-      state.targetCursorX = 50;
-      state.targetCursorY = 46;
       scheduleTick();
     };
 
@@ -116,7 +135,9 @@ export default function HomePage() {
       hero.removeEventListener('pointerleave', resetParallax);
       window.removeEventListener('scroll', handleScroll);
     };
-  }, []);
+  }, [prefersReducedMotion]);
+
+  const showPosterOnly = prefersReducedMotion || videoFailed;
 
   return (
     <div className="home-page">
@@ -126,17 +147,33 @@ export default function HomePage() {
           <img
             src={HERO_DATA.image}
             alt={HERO_DATA.imageAlt}
-            className="hero__img"
+            className={`hero__img hero__poster-fallback ${
+              showPosterOnly || !videoReady ? 'is-visible' : 'is-underlay'
+            }`}
             loading="eager"
             fetchPriority="high"
             decoding="async"
           />
+          {!showPosterOnly && (
+            <video
+              ref={videoRef}
+              className={`hero__video ${videoReady ? 'is-ready' : ''}`}
+              src={HERO_VIDEO_SRC}
+              poster={HERO_DATA.image}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
+              onError={() => setVideoFailed(true)}
+            />
+          )}
           <div className="hero__overlay" />
-          <div className="hero__ambient-light" aria-hidden="true" />
           <div className="hero__reveal-veil" aria-hidden="true" />
         </div>
-
-        <div className="hero__frame" aria-hidden="true" />
 
         <div className="container hero__content">
           <div className="hero__top-meta">
