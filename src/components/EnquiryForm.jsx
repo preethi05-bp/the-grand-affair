@@ -14,6 +14,44 @@ const getOptionValue = (value, options) =>
 const getOptionLabel = (value, options) =>
   options.find((option) => option.value === value)?.label || '';
 
+const ENQUIRY_FIELD_LABELS = {
+  full_name: 'Full Name',
+  email: 'Email Address',
+  phone: 'Telephone',
+  event_type: 'Celebration Type',
+  selected_package: 'Planning Tier',
+  preferred_theme: 'Signature Theme Direction',
+  flower_color: 'Flower Palette',
+  lighting: 'Lighting Direction',
+  decor: 'Decor Focus',
+  event_date: 'Target Month & Year',
+  location: 'Preferred Destination / Venue',
+  guest_count: 'Estimated Guest Count',
+  budget: 'Budget',
+  vision: 'Your Vision & Atmosphere',
+};
+
+const getSubmissionError = (status, responseBody) => {
+  if (status === 400) {
+    const invalidFields =
+      responseBody && typeof responseBody === 'object'
+        ? Object.keys(responseBody)
+            .filter((field) => Object.hasOwn(ENQUIRY_FIELD_LABELS, field))
+            .map((field) => ENQUIRY_FIELD_LABELS[field])
+        : [];
+
+    return invalidFields.length
+      ? `Please review these fields: ${invalidFields.join(', ')}.`
+      : 'Please review your enquiry details and try again.';
+  }
+
+  if (status === 403) {
+    return 'We could not verify this request. Please refresh the page and try again.';
+  }
+
+  return 'We could not submit your inquiry right now. Please try again.';
+};
+
 export default function EnquiryForm({
   defaultEvent = '',
   defaultPackage = '',
@@ -39,6 +77,8 @@ export default function EnquiryForm({
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
 
   useEffect(() => {
     setFormState((prev) => ({
@@ -67,9 +107,66 @@ export default function EnquiryForm({
     setFormState((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmissionError('');
+
+    try {
+      const csrfResponse = await fetch('/api/accounts/csrf/', {
+        credentials: 'same-origin',
+      });
+      const csrfBody = await csrfResponse.json().catch(() => null);
+
+      if (
+        !csrfResponse.ok ||
+        !csrfBody ||
+        typeof csrfBody.csrf_token !== 'string' ||
+        !csrfBody.csrf_token
+      ) {
+        setSubmissionError(getSubmissionError(csrfResponse.status, csrfBody));
+        return;
+      }
+
+      const response = await fetch('/api/enquiries/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfBody.csrf_token,
+        },
+        body: JSON.stringify({
+          full_name: formState.fullName,
+          email: formState.email,
+          phone: formState.phone,
+          event_type: formState.eventType,
+          selected_package: formState.selectedPackage,
+          preferred_theme: formState.preferredTheme,
+          flower_color: formState.flowerColor,
+          lighting: formState.lighting,
+          decor: formState.decor,
+          event_date: formState.eventDate,
+          location: formState.location,
+          guest_count: formState.guestCount,
+          budget: '',
+          vision: formState.vision,
+        }),
+      });
+
+      if (!response.ok) {
+        const responseBody = await response.json().catch(() => null);
+        setSubmissionError(getSubmissionError(response.status, responseBody));
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setSubmissionError('A network error prevented us from submitting your inquiry. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -141,7 +238,7 @@ export default function EnquiryForm({
   }
 
   return (
-    <form className="enquiry-form" onSubmit={handleSubmit}>
+    <form className="enquiry-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
       <div className="enquiry-form__grid">
         <div className="enquiry-field">
           <label htmlFor="fullName">Full Name *</label>
@@ -328,13 +425,19 @@ export default function EnquiryForm({
         </div>
       </div>
 
+      {submissionError && (
+        <p className="enquiry-form__error" role="alert" aria-live="assertive">
+          {submissionError}
+        </p>
+      )}
+
       <div className="enquiry-form__footer">
         <p className="enquiry-form__note">
           All inquiries are held in strict confidence by our private client directors.
         </p>
-        <button type="submit" className="btn btn--primary">
-          <span>Submit Private Inquiry</span>
-          <Send size={14} strokeWidth={1.6} />
+        <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+          <span>{isSubmitting ? 'Submitting...' : 'Submit Private Inquiry'}</span>
+          {!isSubmitting && <Send size={14} strokeWidth={1.6} />}
         </button>
       </div>
     </form>
