@@ -1,0 +1,38 @@
+# Environment files (allow example templates)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+backend/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# SQLite databases
+*.sqlite3
+*.sqlite3-journal
+*.db
+db.sqlite3
+
+# Django static collection output
+backend/staticfiles/
+
+# Node / Vite frontend dependencies & build artifacts
+node_modules/
+dist/
+dist-ssr/
+
+# Logs & OS clutter
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
