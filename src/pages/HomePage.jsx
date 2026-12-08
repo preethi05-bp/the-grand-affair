@@ -26,6 +26,7 @@ export default function HomePage() {
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false
   );
+  const heroMediaReady = videoReady || videoFailed;
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,7 +48,7 @@ export default function HomePage() {
       const playPromise = videoEl.play?.();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // Autoplay may be deferred by browser energy-saver mode; poster fallback remains visible.
+          // Autoplay may be deferred by browser energy-saver mode; the loaded frame remains visible.
         });
       }
     }
@@ -137,40 +138,25 @@ export default function HomePage() {
     };
   }, [prefersReducedMotion]);
 
-  const showPosterOnly = prefersReducedMotion || videoFailed;
-
   return (
     <div className="home-page">
       {/* 1. HERO SECTION */}
       <section className="hero hero--cinematic" ref={heroRef}>
-        <div className="hero__media">
-          <img
-            src={HERO_DATA.image}
-            alt={HERO_DATA.imageAlt}
-            className={`hero__img hero__poster-fallback ${
-              showPosterOnly || !videoReady ? 'is-visible' : 'is-underlay'
-            }`}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
+        <div className={`hero__media ${heroMediaReady ? 'is-ready' : ''}`}>
+          <video
+            ref={videoRef}
+            className={`hero__video ${videoReady ? 'is-ready' : ''}`}
+            src={HERO_VIDEO_SRC}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onLoadedData={() => setVideoReady(true)}
+            onCanPlay={() => setVideoReady(true)}
+            onError={() => setVideoFailed(true)}
           />
-          {!showPosterOnly && (
-            <video
-              ref={videoRef}
-              className={`hero__video ${videoReady ? 'is-ready' : ''}`}
-              src={HERO_VIDEO_SRC}
-              poster={HERO_DATA.image}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-hidden="true"
-              onLoadedData={() => setVideoReady(true)}
-              onCanPlay={() => setVideoReady(true)}
-              onError={() => setVideoFailed(true)}
-            />
-          )}
           <div className="hero__overlay" />
           <div className="hero__reveal-veil" aria-hidden="true" />
         </div>
