@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+﻿import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
@@ -9,6 +9,7 @@ import ThemesPage from './pages/ThemesPage';
 import ExperiencePage from './pages/ExperiencePage';
 import PackagesPage from './pages/PackagesPage';
 import ContactPage from './pages/ContactPage';
+import Chatbot from './components/Chatbot';
 
 export default function App() {
   return (
@@ -30,6 +31,9 @@ export default function App() {
         </main>
         <Footer />
       </div>
+      <Chatbot />
     </BrowserRouter>
   );
 }
+
+

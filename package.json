@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@n8n/chat": "^2.5.5",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.1.2",
     "lucide-react": "^0.511.0",

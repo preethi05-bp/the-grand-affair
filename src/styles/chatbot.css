@@ -1,0 +1,139 @@
+﻿:root {
+  /* Luxury colour palette */
+  --chat--color--primary: #B99A62;
+  --chat--color--primary-shade-50: #A88951;
+  --chat--color--primary-shade-100: #947746;
+
+  --chat--color--secondary: #492824;
+  --chat--color-secondary-shade-50: #351D1B;
+
+  --chat--color-white: #FFFFFF;
+  --chat--color-light: #FAF7F1;
+  --chat--color-light-shade-50: #F0E9DE;
+  --chat--color-light-shade-100: #DDD0BD;
+  --chat--color-medium: #BEB3A5;
+  --chat--color-dark: #30221F;
+  --chat--color-disabled: #BEB3A5;
+  --chat--color-typing: #947746;
+
+  /* Overall layout */
+  --chat--font-family: 'Georgia', 'Times New Roman', serif;
+  --chat--spacing: 1rem;
+  --chat--border-radius: 12px;
+  --chat--transition-duration: 0.25s;
+
+  /* Chat window */
+  --chat--window--width: 410px;
+  --chat--window--height: 650px;
+  --chat--window--bottom: 24px;
+  --chat--window--right: 24px;
+  --chat--window--z-index: 9999;
+  --chat--window--border: 1px solid #D8C7A8;
+  --chat--window--border-radius: 18px;
+  --chat--window--margin-bottom: 16px;
+
+  /* Elegant burgundy header */
+  --chat--header-height: auto;
+  --chat--header--padding: 24px;
+  --chat--header--background: #351D1B;
+  --chat--header--color: #FAF4E9;
+  --chat--header--border-top: none;
+  --chat--header--border-bottom: 2px solid #B99A62;
+  --chat--header--border-left: none;
+  --chat--header--border-right: none;
+  --chat--heading--font-size: 1.45em;
+  --chat--subtitle--font-size: 0.85em;
+  --chat--subtitle--line-height: 1.7;
+
+  /* Message bubbles */
+  --chat--message--font-size: 0.96rem;
+  --chat--message--padding: 13px 16px;
+  --chat--message--border-radius: 14px;
+  --chat--message-line-height: 1.65;
+  --chat--message--margin-bottom: 14px;
+  --chat--messages-list--padding: 20px;
+
+  --chat--message--bot--background: #FFFFFF;
+  --chat--message--bot--color: #382A25;
+  --chat--message--bot--border: 1px solid #EEE5D8;
+
+  --chat--message--user--background: #492824;
+  --chat--message--user--color: #FFFFFF;
+  --chat--message--user--border: 1px solid #634139;
+
+  --chat--message--pre--background: #F0E9DE;
+
+  /* Gold floating launcher */
+  --chat--toggle--size: 66px;
+  --chat--toggle--width: 66px;
+  --chat--toggle--height: 66px;
+  --chat--toggle--border-radius: 50%;
+  --chat--toggle--background: #B99A62;
+  --chat--toggle--hover--background: #A88951;
+  --chat--toggle--active--background: #947746;
+  --chat--toggle--color: #FFFFFF;
+
+  /* Input area */
+  --chat--textarea--height: 52px;
+  --chat--textarea--max-height: 120px;
+  --chat--input--font-size: 0.95rem;
+  --chat--input--padding: 13px;
+  --chat--input--background: #FFFFFF;
+  --chat--input--text-color: #302724;
+  --chat--input--border: 1px solid #E5D9C8;
+  --chat--input--border-active: 1px solid #B99A62;
+  --chat--input--border-radius: 12px;
+  --chat--input--line-height: 1.5;
+
+  /* Buttons */
+  --chat--button--color: #FFFFFF;
+  --chat--button--background: #B99A62;
+  --chat--button--padding: 10px 16px;
+  --chat--button--border-radius: 10px;
+  --chat--button--hover--color: #FFFFFF;
+  --chat--button--hover--background: #A88951;
+
+  /* Send button */
+  --chat--input--send--button--background: #FFFFFF;
+  --chat--input--send--button--color: #A88951;
+  --chat--input--send--button--background-hover: #F0E9DE;
+  --chat--input--send--button--color-hover: #806337;
+
+  /* Chat body and footer */
+  --chat--body--background: #FAF7F1;
+  --chat--footer--background: #FAF7F1;
+  --chat--footer--color: #49372F;
+}
+ 
+/* Premium window finish */
+.chat-window {
+  box-shadow: 0 18px 55px rgba(42, 25, 19, 0.22);
+  overflow: hidden;
+}
+
+/* Refined message appearance */
+.chat-message {
+  max-width: 88%;
+}
+
+/* Smooth launcher interaction */
+.chat-window-toggle {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.chat-window-toggle:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(185, 154, 98, 0.35);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 480px) {
+  :root {
+    --chat--window--width: calc(100vw - 24px);
+    --chat--window--height: min(650px, calc(100dvh - 100px));
+    --chat--window--right: 12px;
+    --chat--window--bottom: 12px;
+    --chat--window--border-radius: 16px;
+    --chat--toggle--size: 60px;
+  }
+}
