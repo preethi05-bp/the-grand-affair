@@ -1,0 +1,195 @@
+/* Admin Hub & CPT Meta Box Styling */
+.tga-studio-wrap {
+  max-width: 1180px;
+  margin-top: 20px;
+}
+
+.tga-studio-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+  background: #2E0D14;
+  color: #FAF7F2;
+  border-left: 4px solid #C6A86E;
+  margin-bottom: 18px;
+}
+
+.tga-studio-eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #DFCCA8;
+  margin-bottom: 4px;
+}
+
+.tga-studio-header h1 {
+  color: #FAF7F2;
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 26px;
+}
+
+.tga-studio-header__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tga-studio-body {
+  background: #fff;
+  border: 1px solid #dcdcde;
+  padding: 24px 28px;
+}
+
+.tga-dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 960px) {
+  .tga-dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tga-card {
+  background: #FAF7F2;
+  border: 1px solid #e4d8c5;
+  padding: 20px;
+}
+
+.tga-card h3 {
+  margin-top: 0;
+  color: #2E0D14;
+}
+
+.tga-quick-counts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tga-quick-counts li {
+  margin-bottom: 8px;
+}
+
+.tga-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.tga-meta-field {
+  margin: 0;
+}
+
+.tga-meta-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.tga-meta-field--full {
+  grid-column: 1 / -1;
+}
+
+.tga-media-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tga-swatch-inputs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tga-sortable-sections {
+  max-width: 680px;
+  margin: 12px 0 24px;
+}
+
+.tga-sortable-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #FAF7F2;
+  border: 1px solid #dcdcde;
+  margin-bottom: 8px;
+}
+
+.tga-pano-picker-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  border: 2px solid #C6A86E;
+  cursor: crosshair;
+  margin-top: 8px;
+}
+
+.tga-pano-picker-wrap img {
+  display: block;
+  max-width: 640px;
+  width: 100%;
+  height: auto;
+}
+
+.tga-pano-picker-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #4A1822;
+  border: 2px solid #FAF7F2;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tga-repeater-list {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.tga-hotspot-row {
+  padding: 14px;
+  background: #FAF7F2;
+  border: 1px solid #dcdcde;
+  display: grid;
+  gap: 8px;
+}
+
+.tga-hotspot-row__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tga-hotspot-row__fields {
+  display: grid;
+  grid-template-columns: 130px 1fr 80px 80px;
+  gap: 8px;
+}
+
+.tga-status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tga-status-new { background: #EFE7DA; color: #4A1822; }
+.tga-status-in_review { background: #e8f0fe; color: #1967d2; }
+.tga-status-consultation_scheduled { background: #fef7e0; color: #b06000; }
+.tga-status-quoted { background: #e6f4ea; color: #137333; }
+.tga-status-archived { background: #f1f3f4; color: #5f6368; }
+.tga-media-gallery-preview { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.tga-media-gallery-preview img { width: 76px; height: 76px; object-fit: cover; }

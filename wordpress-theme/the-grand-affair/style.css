@@ -1,0 +1,20 @@
+/*
+Theme Name: The Grand Affair
+Theme URI: https://thegrandaffair.com
+Author: The Grand Affair Studio
+Author URI: https://thegrandaffair.com
+Description: An editorial luxury wedding and event-planning WordPress theme with a cinematic hero, reorderable homepage studio, WordPress Customizer & Gutenberg theme.json design tokens, custom Services, Packages, Gallery, Enquiries management, and an interactive Three.js 360-degree event theme viewer.
+Version: 1.0.0
+Requires at least: 6.4
+Tested up to: 6.7
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: the-grand-affair
+Tags: custom-background, custom-colors, custom-logo, custom-menu, editor-style, featured-images, full-width-template, block-patterns, portfolio, theme-options, wide-blocks
+*/
+
+/*
+ * Core theme CSS is loaded modularly from /assets/css/ via functions.php
+ * while preserving WordPress theme identification in this stylesheet header.
+ */
