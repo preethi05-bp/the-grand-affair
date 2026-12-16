@@ -10,6 +10,7 @@ import ExperiencePage from './pages/ExperiencePage';
 import PackagesPage from './pages/PackagesPage';
 import ContactPage from './pages/ContactPage';
 import Chatbot from './components/Chatbot';
+import VoiceConcierge from './components/VoiceConcierge';
 
 export default function App() {
   return (
@@ -32,6 +33,7 @@ export default function App() {
         <Footer />
       </div>
       <Chatbot />
+      <VoiceConcierge />
     </BrowserRouter>
   );
 }

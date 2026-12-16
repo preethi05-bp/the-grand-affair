@@ -1,0 +1,664 @@
+/* ==========================================================================
+   THE GRAND AFFAIR — Luxury Vapi Voice Concierge Stylesheet
+   Anchored bottom-left so it complements and never overlaps the bottom-right
+   text concierge chatbot on desktop or mobile viewports.
+   ========================================================================== */
+
+.tga-voice-root {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 940;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+  font-family: var(--font-sans, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+}
+
+.tga-voice-root.is-open {
+  z-index: 960;
+}
+
+.tga-voice-root *,
+.tga-voice-root *::before,
+.tga-voice-root *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   1. Floating Microphone Launcher Pill
+   ========================================================================== */
+.tga-voice-launcher {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 18px 7px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 168, 110, 0.55);
+  background: linear-gradient(150deg, var(--color-burgundy, #4A1822) 0%, var(--color-burgundy-deep, #2E0D14) 100%);
+  color: var(--color-ivory, #FAF7F2);
+  box-shadow:
+    0 14px 34px rgba(46, 13, 20, 0.34),
+    0 4px 12px rgba(28, 23, 22, 0.18),
+    inset 0 1px 0 rgba(250, 247, 242, 0.16);
+  cursor: pointer;
+  animation: tgaVoiceLauncherEnter 0.65s var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  transition:
+    transform 0.32s var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow 0.32s var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 0.25s ease;
+}
+
+.tga-voice-launcher:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-gold-light, #C6A86E);
+  box-shadow:
+    0 18px 40px rgba(46, 13, 20, 0.42),
+    0 6px 16px rgba(166, 132, 70, 0.24);
+}
+
+.tga-voice-launcher:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.tga-voice-launcher:focus-visible {
+  outline: 2px solid var(--color-gold-light, #C6A86E);
+  outline-offset: 4px;
+}
+
+.tga-voice-launcher__mic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #D5BC8B 0%, var(--color-gold-light, #C6A86E) 55%, var(--color-gold, #A68446) 100%);
+  color: var(--color-burgundy-deep, #2E0D14);
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.tga-voice-launcher__ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 204, 168, 0.45);
+  pointer-events: none;
+  transition: transform 0.32s ease, opacity 0.32s ease;
+}
+
+.tga-voice-launcher:hover .tga-voice-launcher__ring {
+  transform: scale(1.08);
+  opacity: 0.9;
+}
+
+.tga-voice-launcher__text {
+  display: grid;
+  text-align: left;
+  gap: 2px;
+}
+
+.tga-voice-launcher__label {
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--color-ivory, #FAF7F2);
+  white-space: nowrap;
+}
+
+.tga-voice-launcher__sub {
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-style: italic;
+  font-size: 0.86rem;
+  line-height: 1.1;
+  color: var(--color-gold-pale, #DFCCA8);
+}
+
+/* ==========================================================================
+   2. Voice Concierge Panel & Deep Burgundy Header
+   ========================================================================== */
+.tga-voice-panel {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: min(372px, calc(100vw - 48px));
+  max-height: min(560px, calc(100dvh - 48px));
+  background-color: var(--color-ivory, #FAF7F2);
+  border: 1px solid rgba(166, 132, 70, 0.48);
+  border-radius: 20px;
+  box-shadow:
+    0 24px 64px rgba(46, 13, 20, 0.3),
+    0 6px 20px rgba(28, 23, 22, 0.14);
+  overflow: hidden;
+  animation: tgaVoicePanelEnter 0.34s var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.tga-voice-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 20px 16px;
+  background: linear-gradient(160deg, var(--color-burgundy, #4A1822) 0%, var(--color-burgundy-deep, #2E0D14) 76%, #20080D 100%);
+  color: var(--color-ivory, #FAF7F2);
+  border-bottom: 1px solid rgba(198, 168, 110, 0.38);
+}
+
+.tga-voice-header__brand {
+  display: grid;
+  gap: 5px;
+}
+
+.tga-voice-header__wordmark {
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.16rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--color-ivory, #FAF7F2);
+}
+
+.tga-voice-header__divider {
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-gold-light, #C6A86E), rgba(198, 168, 110, 0.2));
+}
+
+.tga-voice-header__subtitle {
+  margin: 0;
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-style: italic;
+  font-size: 0.94rem;
+  letter-spacing: 0.03em;
+  color: var(--color-gold-pale, #DFCCA8);
+}
+
+.tga-voice-header__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tga-voice-timer {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 168, 110, 0.35);
+  background-color: rgba(250, 247, 242, 0.08);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--color-gold-pale, #DFCCA8);
+}
+
+.tga-voice-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 168, 110, 0.32);
+  background-color: rgba(250, 247, 242, 0.07);
+  color: var(--color-champagne, #EFE7DA);
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.tga-voice-close-btn:hover {
+  background-color: rgba(198, 168, 110, 0.2);
+  border-color: var(--color-gold-light, #C6A86E);
+  color: var(--color-ivory, #FAF7F2);
+}
+
+.tga-voice-close-btn:focus-visible {
+  outline: 2px solid var(--color-gold-light, #C6A86E);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   3. Status Orb, Waveform & Call Feedback
+   ========================================================================== */
+.tga-voice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 82% 8%, rgba(166, 132, 70, 0.1), transparent 52%),
+    var(--color-ivory, #FAF7F2);
+}
+
+.tga-voice-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(166, 132, 70, 0.28);
+  background: linear-gradient(180deg, #FFFDF9 0%, var(--color-champagne, #EFE7DA) 100%);
+  box-shadow: 0 8px 24px rgba(46, 13, 20, 0.06);
+}
+
+.tga-voice-orb-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+}
+
+.tga-voice-orb-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(166, 132, 70, 0.45);
+  background: radial-gradient(circle, rgba(198, 168, 110, 0.18), transparent 70%);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.tga-voice-orb-halo.is-connecting {
+  animation: tgaVoicePulse 1.6s infinite ease-in-out;
+}
+
+.tga-voice-orb-halo.is-listening {
+  animation: tgaVoiceBreath 2.4s infinite ease-in-out;
+}
+
+.tga-voice-orb-halo.is-speaking {
+  transform: scale(calc(1 + var(--tga-voice-level, 0) * 0.34));
+  border-color: var(--color-burgundy, #4A1822);
+}
+
+.tga-voice-orb {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--color-burgundy, #4A1822) 0%, var(--color-burgundy-deep, #2E0D14) 100%);
+  color: var(--color-gold-pale, #DFCCA8);
+  border: 1px solid rgba(198, 168, 110, 0.55);
+  box-shadow: 0 8px 20px rgba(46, 13, 20, 0.22);
+}
+
+.tga-voice-orb.is-muted {
+  background: var(--color-champagne-deep, #E4D8C5);
+  color: var(--color-ink-secondary, #4F4541);
+  border-color: rgba(79, 69, 65, 0.3);
+}
+
+.tga-voice-orb.is-ended {
+  background: var(--color-ivory-soft, #F6F1E9);
+  color: var(--color-gold, #A68446);
+}
+
+.tga-voice-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(166, 132, 70, 0.42);
+  background-color: #FFFDF9;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-burgundy, #4A1822);
+}
+
+.tga-voice-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-gold, #A68446);
+}
+
+.tga-voice-status-badge.is-listening .tga-voice-status-dot {
+  background-color: #2E6F4E;
+}
+
+.tga-voice-status-badge.is-speaking .tga-voice-status-dot {
+  background-color: var(--color-burgundy, #4A1822);
+}
+
+.tga-voice-status-badge.is-error .tga-voice-status-dot {
+  background-color: #992B2B;
+}
+
+.tga-voice-stage__title {
+  margin: 0;
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.24rem;
+  font-weight: 500;
+  color: var(--color-ink, #1C1716);
+  line-height: 1.2;
+}
+
+.tga-voice-stage__note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--color-ink-secondary, #4F4541);
+}
+
+.tga-voice-eq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 20px;
+}
+
+.tga-voice-eq__bar {
+  width: 3px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--color-gold, #A68446);
+  transition: height 0.14s ease;
+}
+
+.tga-voice-eq.is-speaking .tga-voice-eq__bar {
+  background-color: var(--color-burgundy, #4A1822);
+  animation: tgaVoiceEqualizer 0.85s infinite ease-in-out;
+}
+
+.tga-voice-eq.is-speaking .tga-voice-eq__bar:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.tga-voice-eq.is-speaking .tga-voice-eq__bar:nth-child(3) {
+  animation-delay: 0.24s;
+}
+.tga-voice-eq.is-speaking .tga-voice-eq__bar:nth-child(4) {
+  animation-delay: 0.36s;
+}
+.tga-voice-eq.is-speaking .tga-voice-eq__bar:nth-child(5) {
+  animation-delay: 0.18s;
+}
+
+.tga-voice-error-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(153, 43, 43, 0.28);
+  background-color: #FDF5F5;
+  color: #6B1F1F;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.tga-voice-error-box svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.tga-voice-error-box p {
+  margin: 0;
+}
+
+.tga-voice-btn--compact {
+  margin-top: 8px;
+  min-height: 34px;
+  padding: 6px 12px;
+}
+
+/* ==========================================================================
+   4. Live Transcript Preview
+   ========================================================================== */
+.tga-voice-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 170px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 112, 106, 0.35) transparent;
+}
+
+.tga-voice-line {
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.tga-voice-line--assistant {
+  align-self: flex-start;
+  max-width: 90%;
+  background-color: var(--color-champagne, #EFE7DA);
+  border: 1px solid rgba(166, 132, 70, 0.3);
+  color: var(--color-ink, #1C1716);
+}
+
+.tga-voice-line--user {
+  align-self: flex-end;
+  max-width: 90%;
+  background-color: var(--color-burgundy-deep, #2E0D14);
+  color: var(--color-ivory, #FAF7F2);
+}
+
+.tga-voice-line__speaker {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   5. Footer Call Controls
+   ========================================================================== */
+.tga-voice-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 20px 18px;
+  background-color: var(--color-ivory, #FAF7F2);
+  border-top: 1px solid rgba(28, 23, 22, 0.08);
+}
+
+.tga-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease,
+    transform 0.22s ease;
+}
+
+.tga-voice-btn:focus-visible {
+  outline: 2px solid var(--color-gold, #A68446);
+  outline-offset: 2px;
+}
+
+.tga-voice-btn--secondary {
+  border: 1px solid rgba(166, 132, 70, 0.5);
+  background-color: #FFFDF9;
+  color: var(--color-ink, #1C1716);
+}
+
+.tga-voice-btn--secondary:hover:not(:disabled) {
+  border-color: var(--color-burgundy, #4A1822);
+  background-color: var(--color-champagne, #EFE7DA);
+}
+
+.tga-voice-btn--end {
+  flex: 1 1 auto;
+  border: 1px solid var(--color-burgundy, #4A1822);
+  background: linear-gradient(145deg, var(--color-burgundy, #4A1822) 0%, var(--color-burgundy-deep, #2E0D14) 100%);
+  color: var(--color-ivory, #FAF7F2);
+  box-shadow: 0 8px 20px rgba(46, 13, 20, 0.24);
+}
+
+.tga-voice-btn--end:hover:not(:disabled) {
+  background: linear-gradient(145deg, #5F202D 0%, var(--color-burgundy, #4A1822) 100%);
+  transform: translateY(-1px);
+}
+
+.tga-voice-btn--primary {
+  flex: 1 1 auto;
+  border: 1px solid rgba(166, 132, 70, 0.7);
+  background: linear-gradient(145deg, #D5BC8B 0%, var(--color-gold-light, #C6A86E) 100%);
+  color: var(--color-burgundy-deep, #2E0D14);
+}
+
+.tga-voice-btn--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(166, 132, 70, 0.28);
+}
+
+.tga-voice-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   6. Animations, Reduced Motion & Mobile Responsiveness
+   ========================================================================== */
+@keyframes tgaVoiceLauncherEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tgaVoicePanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tgaVoicePulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+@keyframes tgaVoiceBreath {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.95;
+  }
+}
+
+@keyframes tgaVoiceEqualizer {
+  0%,
+  100% {
+    height: 7px;
+  }
+  50% {
+    height: 19px;
+  }
+}
+
+@media (max-width: 540px) {
+  .tga-voice-root {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    align-items: flex-start;
+  }
+
+  .tga-voice-launcher {
+    max-width: calc(100vw - 88px);
+    padding: 5px 12px 5px 6px;
+    gap: 9px;
+  }
+
+  .tga-voice-launcher__mic {
+    width: 38px;
+    height: 38px;
+  }
+
+  .tga-voice-launcher__label {
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+  }
+
+  .tga-voice-launcher__sub {
+    display: none;
+  }
+
+  .tga-voice-panel {
+    width: 100%;
+    max-height: min(480px, calc(100dvh - 104px));
+    border-radius: 16px;
+  }
+
+  .tga-voice-header {
+    padding: 16px 16px 14px;
+  }
+
+  .tga-voice-body {
+    padding: 16px;
+  }
+
+  .tga-voice-footer {
+    padding: 12px 16px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tga-voice-launcher,
+  .tga-voice-panel,
+  .tga-voice-launcher__ring,
+  .tga-voice-orb-halo,
+  .tga-voice-eq__bar,
+  .tga-voice-btn,
+  .tga-voice-close-btn {
+    animation: none;
+    transition: none;
+  }
+}
